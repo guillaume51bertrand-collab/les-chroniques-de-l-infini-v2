@@ -32,9 +32,11 @@
     <p style="font-style:italic">« Chaque voyage laisse une trace. Chaque choix écrit une histoire. Et aucune chronique ne disparaît vraiment. »</p>
     <p style="color:#d5bd98">Bienvenue, voyageur. Les Chroniques n'ont pas oublié ton passage… Où en étions-nous ?</p>
     <div style="border:1px solid #80613d;border-radius:9px;padding:12px;background:#171310">
-      <p style="margin:0 0 8px;color:#c39a60;font-weight:bold">Notre dialogue se prépare…</p>
-      <input type="text" disabled placeholder="Bientôt, tu pourras lui parler…" style="width:100%;box-sizing:border-box;opacity:.65">
-      <p class="muted" style="font-size:12px;margin-bottom:0">L'Archiviste n'est pas encore connecté à l'intelligence artificielle.</p>
+      <p style="margin:0 0 8px;color:#c39a60;font-weight:bold">Dialogue avec l’Archiviste</p>
+      <div id="archivisteChatLog" style="max-height:220px;overflow:auto;margin-bottom:10px" aria-live="polite"></div>
+      <textarea id="archivisteMessage" placeholder="Parle à l’Archiviste… Demande-lui de préparer une nouvelle région, de relier des pièces ou de décrire un lieu." style="width:100%;min-height:72px"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="archivisteSend" type="button">Envoyer</button><button class="btn secondary" id="archivisteGenerateAtlas" type="button">✧ Demander une carte à l’Archiviste</button></div>
+      <p class="muted" style="font-size:12px;margin-bottom:0">Connecté au Worker de test archiviste-infini-test. Les cartes sont enregistrées par personnage.</p>
     </div>
   </div>
 </section>
@@ -91,7 +93,17 @@
 </div>
 <div class="card"><h3>Restaurer une sauvegarde</h3><label for="importBackupFile">Choisir un fichier de sauvegarde (.json)</label><input id="importBackupFile" type="file" accept=".json,application/json"><button class="btn secondary" id="importBackup">Importer cette sauvegarde…</button><p class="muted">L'import remplacera les données locales actuelles. Fais un export avant si tu souhaites les conserver.</p><span id="backupStatus" class="muted" aria-live="polite"></span></div>
 </section>
-<section id="atlas" class="view"><div class="card"><h3>Atlas des découvertes</h3><p class="muted">Les lieux révélés au fil de tes parties trouveront ici leur place. Nous attendons de connaître les catégories et règles de cartographie de ton édition.</p><label>Nom du lieu découvert</label><input id="placeName" placeholder="Nom du lieu"><label>Description / repères</label><textarea id="placeDesc" placeholder="Ce que tu as découvert, vu ou entendu..."></textarea><button class="btn" id="addPlace">Ajouter à l'atlas</button></div><div class="card"><h3>Lieux connus</h3><div id="placeList" class="empty">Ton atlas est encore vierge.</div></div></section>
+<section id="atlas" class="view">
+<div class="card"><h3>Atlas V11 · Cartographie de l’Archiviste</h3>
+<p class="muted">Vue top-down orthographique stricte. Pièces autonomes à dimensions variables, biomes propres, enceintes fermées par remparts V11, piliers spécifiques au biome et portails de téléportation bidirectionnels. Aucun sprite de coin, aucun rempart V2/V3/V4, aucun couloir.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="atlasV11Generate" type="button">Générer un réseau de 5 pièces</button><button class="btn secondary" id="atlasV11Save" type="button">Enregistrer cette carte</button></div>
+<p class="muted" id="atlasV11Status" aria-live="polite">Le moteur Atlas V11 est prêt. Demande une carte à l’Archiviste depuis son dialogue.</p>
+<div id="atlasV11Saved" class="notice">Aucune carte V11 enregistrée pour ce personnage.</div>
+</div>
+<div class="card"><h3>Carte du monde</h3><div id="atlasV11Viewport" style="height:78vh;min-height:560px;max-height:900px;overflow:auto;border:1px solid #554735;border-radius:10px;background:#0b1319"><div id="atlasV11Game" style="width:100%;min-height:100%"></div></div></div>
+<div class="card"><h3>Ajouter un lieu découvert</h3><label>Nom du lieu</label><input id="placeName" placeholder="Nom du lieu"><label>Description / repères</label><textarea id="placeDesc" placeholder="Ce que tu as découvert, vu ou entendu..."></textarea><button class="btn" id="addPlace">Ajouter à l'atlas</button></div>
+<div class="card"><h3>Lieux connus</h3><div id="placeList" class="empty">Ton atlas est encore vierge.</div></div>
+</section>
 <div class="footer">LES CHRONIQUES DE L'INFINI · VERSION 0.9 · PRÉPARATION MOBILE</div>
 </main><script>
 const $=id=>document.getElementById(id);
@@ -105,7 +117,7 @@ if(!activeId||!characters[activeId])activeId=Object.keys(characters)[0];
 function active(){const c=characters[activeId];if(!c.inventory)c.inventory=[];if(typeof c.treasures!=='number')c.treasures=0;if(!c.adventure)c.adventure=blankAdventure();if(!c.sheet)c.sheet={};return c}
 function saveCharacters(){write('characters',characters);write('activeCharacterId',activeId)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function tab(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'})}
+function tab(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='atlas'&&window.AtlasV11)window.AtlasV11.activate()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.go)));
 function renderCharacterSelect(){const sel=$('characterSelect');sel.innerHTML=Object.values(characters).map(c=>`<option value="${esc(c.id)}">${esc(c.name||'Sans nom')}</option>`).join('');sel.value=activeId;$('deleteCharacter').disabled=Object.keys(characters).length<2}
@@ -280,4 +292,4 @@ window.addEventListener('appinstalled', () => {
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker indisponible', err)));
 }
-</script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/phaser@4.3.0/dist/phaser.js"></script><script src="./atlas-v11.js"></script></body></html>
