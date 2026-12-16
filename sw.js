@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chroniques-infini-v1-0-atlas-v11';
+const CACHE_NAME = 'chroniques-infini-v1-0-1-atlas-v11';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest', './atlas-v11.js', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
