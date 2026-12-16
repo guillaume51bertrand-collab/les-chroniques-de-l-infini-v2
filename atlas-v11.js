@@ -88,6 +88,7 @@ async function callArchiviste(message,atlasMode){
  if(atlasMode){let map;try{map=normalizeAIMap(reply)}catch(e){if(data.proposal)map=normalizeAIMap(data.proposal);else throw e}saveMap(map);startMap(map);return "Carte proposée par l’Archiviste chargée : "+map.rooms.length+" pièces, "+map.links.length+" liaisons."}
  return String(reply);
 }
+function loadCharacter(){const c=activeCharacter();chatHistory=c&&c.adventure&&Array.isArray(c.adventure.archivisteHistory)?c.adventure.archivisteHistory:[];currentMap=c&&c.adventure&&c.adventure.atlasV11?c.adventure.atlasV11:null;renderSavedMaps();if(scene&&currentMap)scene.drawMap(currentMap)}
 function init(){
  const c=activeCharacter();if(c&&c.adventure&&Array.isArray(c.adventure.archivisteHistory))chatHistory=c.adventure.archivisteHistory;
  const gen=$("atlasV11Generate"),save=$("atlasV11Save"),send=$("archivisteSend"),ask=$("archivisteGenerateAtlas");
@@ -97,6 +98,6 @@ function init(){
  if(ask)ask.onclick=async()=>{const input=$("archivisteMessage"),msg=input.value.trim()||"Génère un réseau cohérent de cinq pièces.";ask.disabled=true;try{const answer=await callArchiviste(msg,true);appendChat("assistant",answer);const s=$("atlasV11Status");if(s)s.textContent=answer;if(typeof tab==="function")tab("atlas")}catch(e){appendChat("assistant","Je n’ai pas pu construire la carte : "+e.message)}finally{ask.disabled=false}};
  renderSavedMaps();
 }
-window.AtlasV11={activate,generate:()=>startMap(defaultMap(true)),save:()=>currentMap&&saveMap(currentMap),getMap:()=>currentMap,generateFromArchiviste:p=>callArchiviste(p||"Génère une carte de cinq pièces.",true)};
+window.AtlasV11={activate,loadCharacter,generate:()=>startMap(defaultMap(true)),save:()=>currentMap&&saveMap(currentMap),getMap:()=>currentMap,generateFromArchiviste:p=>callArchiviste(p||"Génère une carte de cinq pièces.",true)};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
