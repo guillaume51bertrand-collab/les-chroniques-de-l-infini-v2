@@ -92,7 +92,7 @@ async function callArchiviste(message,atlasMode){
 }
 function loadCharacter(){const c=activeCharacter();chatHistory=c&&c.adventure&&Array.isArray(c.adventure.archivisteHistory)?c.adventure.archivisteHistory:[];currentMap=c&&c.adventure&&c.adventure.atlasV11?c.adventure.atlasV11:null;const log=$("archivisteChatLog");if(log){log.innerHTML="";chatHistory.forEach(m=>appendChat(m.role==="user"?"user":"assistant",m.content))}renderSavedMaps();if(scene&&currentMap)scene.drawMap(currentMap)}
 function init(){
- const c=activeCharacter();if(c&&c.adventure&&Array.isArray(c.adventure.archivisteHistory))chatHistory=c.adventure.archivisteHistory;
+ loadCharacter();
  const gen=$("atlasV11Generate"),save=$("atlasV11Save"),send=$("archivisteSend"),ask=$("archivisteGenerateAtlas");
  if(gen)gen.onclick=()=>startMap(defaultMap(true));
  if(save)save.onclick=()=>{if(currentMap){saveMap(currentMap);const s=$("atlasV11Status");if(s)s.textContent="Carte V11 enregistrée dans l’aventure du personnage actif."}};
