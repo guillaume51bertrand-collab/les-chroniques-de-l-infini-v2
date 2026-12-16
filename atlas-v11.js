@@ -28,10 +28,12 @@ function defaultMap(randomize){
 }
 function normalizeAIMap(raw){
  let obj=raw;if(typeof obj==="string"){const a=obj.indexOf("{"),b=obj.lastIndexOf("}");if(a<0||b<=a)throw Error("L’Archiviste n’a pas renvoyé de structure cartographique JSON.");obj=JSON.parse(obj.slice(a,b+1))}
- if(obj&&obj.atlas)obj=obj.atlas;if(!obj||!Array.isArray(obj.rooms)||obj.rooms.length<2)throw Error("La proposition de l’Archiviste ne contient pas assez de pièces.");
- const rooms=obj.rooms.slice(0,12).map((r,i)=>{const biome=BIOMES[r.biome]?r.biome:"forest";return {id:String(r.id||String.fromCharCode(65+i)),biome,name:String(r.name||BIOMES[biome].label),description:String(r.description||""),backgroundVariant:3}});
- const ids=new Set(rooms.map(r=>r.id));let links=Array.isArray(obj.links)?obj.links:[];links=links.map(l=>({from:String(l.from||l.a||""),to:String(l.to||l.b||"")})).filter(l=>ids.has(l.from)&&ids.has(l.to)&&l.from!==l.to);
- if(!links.length){for(let i=0;i<rooms.length-1;i++)links.push({from:rooms[i].id,to:rooms[i+1].id})}
+ if(obj&&obj.atlas)obj=obj.atlas;if(!obj||!Array.isArray(obj.rooms)||obj.rooms.length!==5)throw Error("La proposition de l’Archiviste doit contenir exactement cinq pièces.");
+ const rooms=obj.rooms.slice(0,5).map((r,i)=>{const biome=BIOMES[r.biome]?r.biome:"forest";return {id:String(r.id||String.fromCharCode(65+i)),biome,name:String(r.name||BIOMES[biome].label),description:String(r.description||""),backgroundVariant:3}});
+ const ids=new Set(rooms.map(r=>r.id)),degree={};let links=[],seen=new Set();(Array.isArray(obj.links)?obj.links:[]).forEach(l=>{const from=String(l.from||l.a||""),to=String(l.to||l.b||""),key=[from,to].sort().join("::");if(!ids.has(from)||!ids.has(to)||from===to||seen.has(key)||(degree[from]||0)>=4||(degree[to]||0)>=4)return;seen.add(key);degree[from]=(degree[from]||0)+1;degree[to]=(degree[to]||0)+1;links.push({from,to})});
+ const reached=new Set([rooms[0].id]);let changed=true;while(changed){changed=false;links.forEach(l=>{if(reached.has(l.from)&&!reached.has(l.to)){reached.add(l.to);changed=true}if(reached.has(l.to)&&!reached.has(l.from)){reached.add(l.from);changed=true}})}
+ rooms.forEach(r=>{if(!reached.has(r.id)){const anchor=rooms.find(x=>reached.has(x.id)&&((degree[x.id]||0)<4));if(anchor&&(degree[r.id]||0)<4){links.push({from:anchor.id,to:r.id});degree[anchor.id]=(degree[anchor.id]||0)+1;degree[r.id]=(degree[r.id]||0)+1;reached.add(r.id)}}});
+ if(reached.size!==5)throw Error("Le réseau proposé n’est pas connexe; demande une carte avec des portails appariés.")
  return {version:"Atlas V11",name:String(obj.name||"Carte de l’Archiviste"),rooms,links,createdAt:new Date().toISOString(),rules:{view:"top-down orthographique",closedPerimeters:true,passages:0,corridors:0,portals:"bidirectional"}};
 }
 function makeSceneMap(map){const rooms=map.rooms.slice(0,5),pos=[{x:230,y:285},{x:685,y:285},{x:1140,y:285},{x:455,y:760},{x:910,y:760}];return rooms.map((r,i)=>Object.assign({},r,pos[i]||{x:230+(i%3)*455,y:285+Math.floor(i/3)*475},{w:390,h:350}));}
