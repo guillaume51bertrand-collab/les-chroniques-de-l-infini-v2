@@ -88,7 +88,7 @@ async function callArchiviste(message,atlasMode){
  if(atlasMode){let map;try{map=normalizeAIMap(reply)}catch(e){if(data.proposal)map=normalizeAIMap(data.proposal);else throw e}saveMap(map);startMap(map);return "Carte proposée par l’Archiviste chargée : "+map.rooms.length+" pièces, "+map.links.length+" liaisons."}
  return String(reply);
 }
-function loadCharacter(){const c=activeCharacter();chatHistory=c&&c.adventure&&Array.isArray(c.adventure.archivisteHistory)?c.adventure.archivisteHistory:[];currentMap=c&&c.adventure&&c.adventure.atlasV11?c.adventure.atlasV11:null;renderSavedMaps();if(scene&&currentMap)scene.drawMap(currentMap)}
+function loadCharacter(){const c=activeCharacter();chatHistory=c&&c.adventure&&Array.isArray(c.adventure.archivisteHistory)?c.adventure.archivisteHistory:[];currentMap=c&&c.adventure&&c.adventure.atlasV11?c.adventure.atlasV11:null;const log=$("archivisteChatLog");if(log){log.innerHTML="";chatHistory.forEach(m=>appendChat(m.role==="user"?"user":"assistant",m.content))}renderSavedMaps();if(scene&&currentMap)scene.drawMap(currentMap)}
 function init(){
  const c=activeCharacter();if(c&&c.adventure&&Array.isArray(c.adventure.archivisteHistory))chatHistory=c.adventure.archivisteHistory;
  const gen=$("atlasV11Generate"),save=$("atlasV11Save"),send=$("archivisteSend"),ask=$("archivisteGenerateAtlas");
